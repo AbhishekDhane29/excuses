@@ -16,7 +16,7 @@ npm run preview  # serve the production build
 ## Features
 
 - 8 lateness chips: 2 min, 5 min, 15 min, 30 min, 1 hr, 2 hrs, next day, not coming at all
-- Excuse absurdity escalates with lateness: believable (traffic, alarm) to weird to a goose had me cornered
+- Excuse absurdity escalates with lateness: believable (traffic, alarm) to weird to "just gonna say i got called for jury duty. indefinitely"
 - 100+ hand-written excuses, 12+ per tier
 - Believability meter that drops as lateness rises
 - Optional audience picker (Anyone, Work, Date, Friends, Class) that rewrites the wording

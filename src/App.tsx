@@ -161,7 +161,7 @@ export default function App() {
           ) : (
             <div className="empty">
               <span className="big-emoji" aria-hidden="true">🎲</span>
-              <p className="excuse placeholder">Your excuse will appear here. Brace yourself.</p>
+              <p className="excuse placeholder">your excuse shows up here. hit the button</p>
             </div>
           )}
         </div>
