@@ -8,18 +8,24 @@ const CONFETTI_COLORS = ["#ff4f2b", "#ffd23f", "#2bd47d", "#7c5cff", "#2bb6ff", 
 // Small lies are cheap. The unhinged ones are expensive. Karma never goes back up. sorry.
 const KARMA_COST = [1, 2, 4, 7, 12, 20, 33, 55];
 
-const RANKS: { min: number; name: string }[] = [
-  { min: 0, name: "honest-ish" },
-  { min: -9, name: "white lie intern" },
-  { min: -29, name: "stretching the truth" },
-  { min: -69, name: "creative nonfiction" },
-  { min: -139, name: "professional fibber" },
-  { min: -249, name: "reality optional" },
-  { min: -Infinity, name: "beyond redemption (comic sans era)" },
+// Next birth. The more karma you lose, the worse your next life gets.
+const BIRTHS: { min: number; being: string; emoji: string }[] = [
+  { min: 0, being: "still human (barely)", emoji: "🙂" },
+  { min: -9, being: "golden retriever", emoji: "🐶" },
+  { min: -29, being: "house cat", emoji: "🐱" },
+  { min: -69, being: "pigeon", emoji: "🐦" },
+  { min: -139, being: "mosquito", emoji: "🦟" },
+  { min: -249, being: "cockroach", emoji: "🪳" },
+  { min: -Infinity, being: "a printer that says paper jam", emoji: "🖨️" },
 ];
 
-function rankOf(karma: number) {
-  return RANKS.find((r) => karma >= r.min) ?? RANKS[RANKS.length - 1];
+function birthOf(karma: number) {
+  return BIRTHS.find((b) => karma >= b.min) ?? BIRTHS[BIRTHS.length - 1];
+}
+
+// Shows negatives with a real minus sign: −42.
+function fmtKarma(k: number) {
+  return k < 0 ? "−" + Math.abs(k) : String(k);
 }
 
 const KARMA_KEY = "excuse-karma";
@@ -136,25 +142,31 @@ export default function App() {
     return () => clearTimeout(id);
   }, [burst]);
 
-  const rank = rankOf(karma);
-  const rankIndex = RANKS.indexOf(rank);
-  const rockBottom = rankIndex === RANKS.length - 1;
+  const birth = birthOf(karma);
+  const birthIndex = BIRTHS.indexOf(birth);
+  const rockBottom = birthIndex === BIRTHS.length - 1;
 
   return (
     <div className={"app" + (shake ? " shake" : "") + (rockBottom ? " bottom" : "")}>
       <header className="top">
         <div className="top-row">
-          <span
-            className={"sticker karma r" + rankIndex + (rockBottom ? " comic" : "")}
-            aria-live="polite"
-          >
+          <span className="sticker karma" aria-live="polite">
             <span className="karma-emoji" aria-hidden="true">☯️</span>
             <span>
-              karma <b className="karma-num" key={karma}>{karma}</b> · {rank.name}
+              karma <b className="karma-num" key={karma}>{fmtKarma(karma)}</b>
             </span>
             {delta && (
               <span className="karma-delta" key={delta.id} aria-hidden="true">−{delta.n}</span>
             )}
+          </span>
+          <span
+            className={"sticker birth b" + birthIndex + (rockBottom ? " comic" : "")}
+            key={birthIndex}
+            aria-live="polite"
+          >
+            <span className="birth-label">next birth:</span>
+            <span className="birth-emoji" aria-hidden="true">{birth.emoji}</span>
+            <span className="birth-being">{birth.being}</span>
           </span>
         </div>
         <h1>

@@ -282,9 +282,34 @@ h1 em {
   animation: deltaPop 1.6s ease-out both;
 }
 @keyframes deltaPop { 0% { opacity: 0; transform: scale(0.4) rotate(-12deg); } 12% { opacity: 1; transform: scale(1.15); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
-.sticker.karma.r3, .sticker.karma.r4 { background: #ffb347; }
-.sticker.karma.r5 { background: #ff8a7a; }
-.sticker.karma.r6, .sticker.karma.comic {
+.sticker.birth {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  background: #b8f2c8;
+  transform: rotate(2deg);
+  transform-origin: center;
+  font-size: 0.9rem;
+  animation: birthWiggle 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.birth-label { font-weight: 600; opacity: 0.75; }
+.birth-emoji { font-size: 1.15em; line-height: 1; }
+.birth-being { font-weight: 800; }
+@keyframes birthWiggle {
+  0% { transform: rotate(2deg) scale(0.6); opacity: 0; }
+  40% { transform: rotate(-6deg) scale(1.12); opacity: 1; }
+  60% { transform: rotate(7deg) scale(0.97); }
+  80% { transform: rotate(-2deg) scale(1.03); }
+  100% { transform: rotate(2deg) scale(1); }
+}
+.sticker.birth.b1 { background: #ffe08a; }
+.sticker.birth.b2 { background: #ffc46b; }
+.sticker.birth.b3 { background: #ffb347; }
+.sticker.birth.b4 { background: #ff9a7a; }
+.sticker.birth.b5 { background: #ff8a7a; }
+.sticker.birth.b6, .sticker.birth.comic {
   background: #ff5c8a;
   font-family: "Comic Neue", "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
   letter-spacing: 0;
@@ -309,6 +334,11 @@ h1 em {
 
 @media (max-width: 479px) {
   .sticker.karma { font-size: 0.78rem; padding: 5px 11px; }
+  .sticker.birth { font-size: 0.78rem; padding: 5px 11px; gap: 4px; }
+}
+@media (max-width: 359px) {
+  .top-row { gap: 8px; }
+  .sticker.birth { font-size: 0.74rem; padding: 5px 9px; }
 }
 @media (min-width: 900px) {
   .credit { text-align: left; }
