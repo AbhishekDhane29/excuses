@@ -23,7 +23,6 @@ function rankOf(karma: number) {
 }
 
 const KARMA_KEY = "excuse-karma";
-const DESIGNER_KEY = "excuse-designer-mode";
 
 function readNum(key: string): number {
   try {
@@ -31,13 +30,6 @@ function readNum(key: string): number {
     return Number.isFinite(v) && v <= 0 ? v : 0;
   } catch {
     return 0;
-  }
-}
-function readBool(key: string): boolean {
-  try {
-    return localStorage.getItem(key) === "1";
-  } catch {
-    return false;
   }
 }
 function save(key: string, value: string) {
@@ -63,7 +55,6 @@ export default function App() {
   const [burst, setBurst] = useState(0);
   const [karma, setKarma] = useState(() => readNum(KARMA_KEY));
   const [delta, setDelta] = useState<{ n: number; id: number } | null>(null);
-  const [designer, setDesigner] = useState(() => readBool(DESIGNER_KEY));
   const last = useRef<Record<number, number>>({});
   const timers = useRef<number[]>([]);
   const stageRef = useRef<HTMLElement>(null);
@@ -75,11 +66,6 @@ export default function App() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => save(KARMA_KEY, String(karma)), [karma]);
-  useEffect(() => {
-    save(DESIGNER_KEY, designer ? "1" : "0");
-    document.body.classList.toggle("designer", designer);
-    return () => document.body.classList.remove("designer");
-  }, [designer]);
 
 
   const text = useMemo(() => {
@@ -155,12 +141,11 @@ export default function App() {
   const rockBottom = rankIndex === RANKS.length - 1;
 
   return (
-    <div className={"app" + (shake ? " shake" : "") + (designer ? " designer" : "") + (rockBottom ? " bottom" : "")}>
+    <div className={"app" + (shake ? " shake" : "") + (rockBottom ? " bottom" : "")}>
       <header className="top">
         <div className="top-row">
           <span
             className={"sticker karma r" + rankIndex + (rockBottom ? " comic" : "")}
-            data-spec={"w: hug · r: 999 · rotate: -3°"}
             aria-live="polite"
           >
             <span className="karma-emoji" aria-hidden="true">☯️</span>
@@ -171,31 +156,17 @@ export default function App() {
               <span className="karma-delta" key={delta.id} aria-hidden="true">−{delta.n}</span>
             )}
           </span>
-          <button
-            className={"designer-toggle" + (designer ? " on" : "")}
-            aria-pressed={designer}
-            onClick={() => setDesigner((d) => !d)}
-            title="show the redlines. all of them."
-          >
-            <span aria-hidden="true">📐</span> designer mode
-          </button>
         </div>
         <h1>
           Running late?
           <span className="h1-sub">Lie <em>better.</em></span>
         </h1>
         <p className="lede">Pick how late you are. The later you are, the weirder the excuse gets. your karma keeps score.</p>
-        {designer && (
-          <p className="dev-note" role="note">
-            dev mode on. yes, the designer mode button is 1px off. we know. sorry.
-          </p>
-        )}
       </header>
 
       <section className="stage" aria-label="Your excuse" ref={stageRef}>
         <div
           className={"card " + (phase === "out" ? "flip-out" : phase === "in" ? "flip-in" : "")}
-          data-spec={"padding: 24 · r: 24 · shadow: 5 5 0"}
         >
           {current ? (
             <>
@@ -218,7 +189,7 @@ export default function App() {
       <div className="pick">
         <section aria-labelledby="late-h">
           <h2 id="late-h" className="label">How late are you?</h2>
-          <div className="chips" role="radiogroup" aria-labelledby="late-h" data-spec={"gap: 8 (it's actually 9)"}>
+          <div className="chips" role="radiogroup" aria-labelledby="late-h">
             {TIERS.map((x, i) => (
               <button
                 key={x.id}
@@ -236,7 +207,7 @@ export default function App() {
 
         <section aria-labelledby="ctx-h">
           <h2 id="ctx-h" className="label">Who are you lying to? <span className="opt">optional</span></h2>
-          <div className="ctx" role="radiogroup" aria-labelledby="ctx-h" data-spec={"gap: 8 · min h: 46"}>
+          <div className="ctx" role="radiogroup" aria-labelledby="ctx-h">
             {CONTEXTS.map((c) => (
               <button
                 key={c.id}
@@ -253,17 +224,11 @@ export default function App() {
       </div>
 
       <footer className="dock">
-        <button className="go" onClick={generate} data-spec={"h: 64 · tap target: yes chef"}>
+        <button className="go" onClick={generate}>
           {current ? "Another one 🔄" : "Generate excuse ✨"}
         </button>
         <p className="credit">made in figma. 0 auto layout. aligned by eye and vibes.</p>
       </footer>
-
-      {designer && (
-        <div className="spec-legend" aria-hidden="true">
-          <i className="spec-swatch" /> redlines on. measurements are approximate. like your eta.
-        </div>
-      )}
 
       {confetti.length > 0 && (
         <div className="confetti" aria-hidden="true">

@@ -22,7 +22,6 @@ npm run preview  # serve the production build
 - Optional audience picker (Anyone, Work, Date, Friends, Class) that rewrites the wording
 - Card flip on every generate, and never the same excuse twice in a row
 - Shake at 2 hrs, plus confetti at next day and not coming at all
-- Designer mode toggle: pink redlines and spec annotations over the UI (including "gap: 8 (it's actually 9)")
 - "made in figma. 0 auto layout. aligned by eye and vibes." note under the button
 - Dark mode that follows the system setting
 - Responsive from 320px to desktop, 44px+ tap targets, no horizontal scroll, safe-area aware, reduced-motion friendly
