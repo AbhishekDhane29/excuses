@@ -4,6 +4,50 @@ import { applyContext, CONTEXTS, TIERS, type ContextId } from "./excuses";
 const EMOJI = ["😅", "🙂", "🤨", "😬", "🫠", "🤯", "💀", "👻"];
 const CONFETTI_COLORS = ["#ff4f2b", "#ffd23f", "#2bd47d", "#7c5cff", "#2bb6ff", "#ff7ad9"];
 
+// Karma for lying. Starts at 0. Every excuse costs karma, and the worse the lie, the more it costs.
+// Small lies are cheap. The unhinged ones are expensive. Karma never goes back up. sorry.
+const KARMA_COST = [1, 2, 4, 7, 12, 20, 33, 55];
+
+const RANKS: { min: number; name: string }[] = [
+  { min: 0, name: "honest-ish" },
+  { min: -9, name: "white lie intern" },
+  { min: -29, name: "stretching the truth" },
+  { min: -69, name: "creative nonfiction" },
+  { min: -139, name: "professional fibber" },
+  { min: -249, name: "reality optional" },
+  { min: -Infinity, name: "beyond redemption (comic sans era)" },
+];
+
+function rankOf(karma: number) {
+  return RANKS.find((r) => karma >= r.min) ?? RANKS[RANKS.length - 1];
+}
+
+const KARMA_KEY = "excuse-karma";
+const DESIGNER_KEY = "excuse-designer-mode";
+
+function readNum(key: string): number {
+  try {
+    const v = Number(localStorage.getItem(key));
+    return Number.isFinite(v) && v <= 0 ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+function readBool(key: string): boolean {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private mode etc. karma is just vibes anyway */
+  }
+}
+
 interface Current {
   tier: number;
   idx: number;
@@ -17,18 +61,26 @@ export default function App() {
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
   const [shake, setShake] = useState(false);
   const [burst, setBurst] = useState(0);
-  const [toast, setToast] = useState("");
-  const [count, setCount] = useState(0);
+  const [karma, setKarma] = useState(() => readNum(KARMA_KEY));
+  const [delta, setDelta] = useState<{ n: number; id: number } | null>(null);
+  const [designer, setDesigner] = useState(() => readBool(DESIGNER_KEY));
   const last = useRef<Record<number, number>>({});
   const timers = useRef<number[]>([]);
   const stageRef = useRef<HTMLElement>(null);
+  const deltaId = useRef(0);
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
   };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const t = TIERS[tier];
+  useEffect(() => save(KARMA_KEY, String(karma)), [karma]);
+  useEffect(() => {
+    save(DESIGNER_KEY, designer ? "1" : "0");
+    document.body.classList.toggle("designer", designer);
+    return () => document.body.classList.remove("designer");
+  }, [designer]);
+
 
   const text = useMemo(() => {
     if (!current) return "";
@@ -56,7 +108,9 @@ export default function App() {
       () => {
         setCurrent({ tier, idx, seed });
         setPhase("in");
-        setCount((c) => c + 1);
+        const cost = KARMA_COST[tier];
+        setKarma((k) => k - cost);
+        setDelta({ n: cost, id: ++deltaId.current });
         if (tier >= 5) {
           setShake(true);
           later(() => setShake(false), 700);
@@ -67,50 +121,11 @@ export default function App() {
     );
   }, [tier, current]);
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    later(() => setToast(""), 2200);
-  };
-
-  const copy = async () => {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
-    flash("Copied. Go lie responsibly 📋");
-  };
-
-  const share = async () => {
-    if (!text) return;
-    const payload = {
-      title: "Running Late Excuse Generator",
-      text: "Running " + TIERS[current!.tier].label + " late: " + text,
-      url: window.location.href,
-    };
-    if (navigator.share) {
-      try {
-        await navigator.share(payload);
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(payload.text + " " + payload.url);
-      flash("Link and excuse copied 🔗");
-    } catch {
-      flash("Couldn't share. Try Copy instead.");
-    }
-  };
+  useEffect(() => {
+    if (!delta) return;
+    const id = window.setTimeout(() => setDelta(null), 1600);
+    return () => clearTimeout(id);
+  }, [delta]);
 
   const confetti = useMemo(
     () =>
@@ -135,21 +150,53 @@ export default function App() {
     return () => clearTimeout(id);
   }, [burst]);
 
-  const hue = Math.round(t.believability * 1.2);
+  const rank = rankOf(karma);
+  const rankIndex = RANKS.indexOf(rank);
+  const rockBottom = rankIndex === RANKS.length - 1;
 
   return (
-    <div className={"app" + (shake ? " shake" : "")}>
+    <div className={"app" + (shake ? " shake" : "") + (designer ? " designer" : "") + (rockBottom ? " bottom" : "")}>
       <header className="top">
-        <span className="sticker">⏰ {count === 0 ? "Zero lies told. Suspicious." : count + (count === 1 ? " lie told today" : " lies told today")}</span>
+        <div className="top-row">
+          <span
+            className={"sticker karma r" + rankIndex + (rockBottom ? " comic" : "")}
+            data-spec={"w: hug · r: 999 · rotate: -3°"}
+            aria-live="polite"
+          >
+            <span className="karma-emoji" aria-hidden="true">☯️</span>
+            <span>
+              karma <b className="karma-num" key={karma}>{karma}</b> · {rank.name}
+            </span>
+            {delta && (
+              <span className="karma-delta" key={delta.id} aria-hidden="true">−{delta.n}</span>
+            )}
+          </span>
+          <button
+            className={"designer-toggle" + (designer ? " on" : "")}
+            aria-pressed={designer}
+            onClick={() => setDesigner((d) => !d)}
+            title="show the redlines. all of them."
+          >
+            <span aria-hidden="true">📐</span> designer mode
+          </button>
+        </div>
         <h1>
           Running late?
           <span className="h1-sub">Lie <em>better.</em></span>
         </h1>
-        <p className="lede">Pick how late you are. The later you are, the weirder the excuse gets.</p>
+        <p className="lede">Pick how late you are. The later you are, the weirder the excuse gets. your karma keeps score.</p>
+        {designer && (
+          <p className="dev-note" role="note">
+            dev mode on. yes, the designer mode button is 1px off. we know. sorry.
+          </p>
+        )}
       </header>
 
       <section className="stage" aria-label="Your excuse" ref={stageRef}>
-        <div className={"card " + (phase === "out" ? "flip-out" : phase === "in" ? "flip-in" : "")}>
+        <div
+          className={"card " + (phase === "out" ? "flip-out" : phase === "in" ? "flip-in" : "")}
+          data-spec={"padding: 24 · r: 24 · shadow: 5 5 0"}
+        >
           {current ? (
             <>
               <div className="card-top">
@@ -157,6 +204,7 @@ export default function App() {
                 <span className="big-emoji" aria-hidden="true">{EMOJI[current.tier]}</span>
               </div>
               <p className="excuse" aria-live="polite">&ldquo;{text}&rdquo;</p>
+              <p className="karma-hit">karma −{KARMA_COST[current.tier]} for this one</p>
             </>
           ) : (
             <div className="empty">
@@ -165,23 +213,12 @@ export default function App() {
             </div>
           )}
         </div>
-
-        <div className="meter" style={{ ["--hue" as string]: hue }}>
-          <div className="meter-row">
-            <span className="label tiny">Believability</span>
-            <span className="meter-verdict">{t.verdict}</span>
-            <span className="meter-num">{t.believability}%</span>
-          </div>
-          <div className="bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={t.believability} aria-label="Believability">
-            <div className="fill" style={{ width: Math.max(t.believability, 2) + "%" }} />
-          </div>
-        </div>
       </section>
 
       <div className="pick">
         <section aria-labelledby="late-h">
           <h2 id="late-h" className="label">How late are you?</h2>
-          <div className="chips" role="radiogroup" aria-labelledby="late-h">
+          <div className="chips" role="radiogroup" aria-labelledby="late-h" data-spec={"gap: 8 (it's actually 9)"}>
             {TIERS.map((x, i) => (
               <button
                 key={x.id}
@@ -199,7 +236,7 @@ export default function App() {
 
         <section aria-labelledby="ctx-h">
           <h2 id="ctx-h" className="label">Who are you lying to? <span className="opt">optional</span></h2>
-          <div className="ctx" role="radiogroup" aria-labelledby="ctx-h">
+          <div className="ctx" role="radiogroup" aria-labelledby="ctx-h" data-spec={"gap: 8 · min h: 46"}>
             {CONTEXTS.map((c) => (
               <button
                 key={c.id}
@@ -216,16 +253,17 @@ export default function App() {
       </div>
 
       <footer className="dock">
-        <button className="go" onClick={generate}>
+        <button className="go" onClick={generate} data-spec={"h: 64 · tap target: yes chef"}>
           {current ? "Another one 🔄" : "Generate excuse ✨"}
         </button>
-        <div className="row2">
-          <button className="ghost" onClick={copy} disabled={!current}>📋 Copy</button>
-          <button className="ghost" onClick={share} disabled={!current}>↗ Share</button>
-        </div>
+        <p className="credit">made in figma. 0 auto layout. aligned by eye and vibes.</p>
       </footer>
 
-      <div className={"toast" + (toast ? " show" : "")} role="status" aria-live="polite">{toast}</div>
+      {designer && (
+        <div className="spec-legend" aria-hidden="true">
+          <i className="spec-swatch" /> redlines on. measurements are approximate. like your eta.
+        </div>
+      )}
 
       {confetti.length > 0 && (
         <div className="confetti" aria-hidden="true">

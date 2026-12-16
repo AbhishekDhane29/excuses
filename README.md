@@ -18,11 +18,12 @@ npm run preview  # serve the production build
 - 8 lateness chips: 2 min, 5 min, 15 min, 30 min, 1 hr, 2 hrs, next day, not coming at all
 - Excuse absurdity escalates with lateness: believable (traffic, alarm) to weird to "just gonna say i got called for jury duty. indefinitely"
 - 100+ hand-written excuses, 12+ per tier
-- Believability meter that drops as lateness rises
+- Karma points for lying: the top banner tracks a karma score that drops with every excuse (worse lies cost more), with ranks from "honest-ish" down to "beyond redemption (comic sans era)". Saved in localStorage
 - Optional audience picker (Anyone, Work, Date, Friends, Class) that rewrites the wording
 - Card flip on every generate, and never the same excuse twice in a row
 - Shake at 2 hrs, plus confetti at next day and not coming at all
-- Copy button and Share button (Web Share API, with a clipboard fallback)
+- Designer mode toggle: pink redlines and spec annotations over the UI (including "gap: 8 (it's actually 9)")
+- "made in figma. 0 auto layout. aligned by eye and vibes." note under the button
 - Dark mode that follows the system setting
 - Responsive from 320px to desktop, 44px+ tap targets, no horizontal scroll, safe-area aware, reduced-motion friendly
 
